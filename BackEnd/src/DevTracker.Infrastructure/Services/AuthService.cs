@@ -60,4 +60,13 @@ public class AuthService : IAuthService
         var dto = new UserDto(user.Id, user.Username, user.Email, user.FullName, user.Role);
         return new AuthResponse(token, expiresAt, dto);
     }
+
+    public async Task LogoutAsync(int userId)
+    {
+        var user = await _db.Users.FindAsync(userId);
+        if (user is null) return;
+
+        user.TokenVersion += 1;
+        await _db.SaveChangesAsync();
+    }
 }

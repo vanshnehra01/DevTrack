@@ -8,7 +8,7 @@ namespace DevTracker.Api.Controllers;
 [ApiController]
 [Route("api/auth")]
 [AllowAnonymous]
-public class AuthController : ControllerBase
+public class AuthController : ApiControllerBase //ControllerBase
 {
     private readonly IAuthService _authService;
 
@@ -29,5 +29,12 @@ public class AuthController : ControllerBase
     {
         var result = await _authService.LoginAsync(request);
         return Ok(result);
+    }
+
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout()
+    {
+        await _authService.LogoutAsync(CurrentUserId);
+        return NoContent();
     }
 }

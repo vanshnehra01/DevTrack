@@ -43,7 +43,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     applyAuth(res)
   }
 
-  function logout() {
+  async function logout() {
+    try {
+    await api.post('/api/auth/logout')
+  } catch {
+    // even if this fails (e.g. token already expired), still clear locally
+  }
     setToken(null)
     localStorage.removeItem(USER_KEY)
     setUser(null)
