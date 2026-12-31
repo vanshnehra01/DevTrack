@@ -50,8 +50,41 @@ builder.Services.AddAuthentication(options =>
                 context.Token = accessToken;
             }
             return Task.CompletedTask;
-        }
+        },
+         OnTokenValidated = async context =>
+         {
+          //   var userIdClaim = context.Principal?.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub);
+             var userIdClaim = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)
+                  ?? context.Principal?.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub);
+             var tokenVersionClaim = context.Principal?.FindFirst("tver");
+
+             if (userIdClaim is null || tokenVersionClaim is null ||
+                 !int.TryParse(userIdClaim.Value, out var userId) ||
+                 !int.TryParse(tokenVersionClaim.Value, out var tokenVersion))
+             {
+                 context.Fail("Invalid token claims.");
+                 return;
+             }
+
+             var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+             var currentVersion = await db.Users
+                 .Where(u => u.Id == userId)
+                 .Select(u => (int?)u.TokenVersion)
+                 .FirstOrDefaultAsync();
+
+             if (currentVersion is null)
+             {
+                 context.Fail("User no longer exists.");
+                 return;
+             }
+
+             if (currentVersion != tokenVersion)
+             {
+                 context.Fail("Token has been revoked.");
+             }
+         }
     };
+   
 });
 var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 builder.WebHost.UseUrls($"http://+:{port}");

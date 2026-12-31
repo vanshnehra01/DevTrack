@@ -10,7 +10,7 @@ public class User : BaseEntity
     public string PasswordHash { get; set; } = string.Empty;
     public UserRole Role { get; set; } = UserRole.Developer;
     public bool IsActive { get; set; } = true;
-
+    public int TokenVersion { get; set; } = 1;
     public ICollection<ProjectMember> ProjectMemberships { get; set; } = new List<ProjectMember>();
     public ICollection<WorkItem> ReportedWorkItems { get; set; } = new List<WorkItem>();
     public ICollection<WorkItem> AssignedWorkItems { get; set; } = new List<WorkItem>();

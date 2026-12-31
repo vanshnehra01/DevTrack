@@ -36,7 +36,11 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   if (!res.ok) {
     const message = data?.error ?? res.statusText ?? 'Something went wrong'
-    if (res.status === 401) setToken(null)
+     if (res.status === 401) {
+      setToken(null)
+      localStorage.removeItem('devtracker_user')
+      window.location.href = '/login'
+    }
     throw new ApiClientError(res.status, message)
   }
 
